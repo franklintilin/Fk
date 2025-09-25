@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estacionamiento Rh - Sistema de Gestión</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <link rel="icon" href="icons/icon-192.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Estacionamiento Rh</h1>
+            <p>Arza 560, Melipilla | +56 9 2951 3653</p>
+            <button id="cierreDia" class="btn-warning" style="position: absolute; top: 20px; right: 20px; width: auto;">
+                Cierre del Día
+            </button>
+        </header>
+
+        <div class="app-container">
+            <section class="input-section">
+                <h2>Ingreso de Vehículo</h2>
+                <div class="form-group">
+                    <label for="patente">Patente del Vehículo</label>
+                    <input type="text" id="patente" placeholder="Ej: AB123CD" maxlength="8">
+                </div>
+                <button id="generarTicket">Generar Ticket de Entrada</button>
+                
+                <div class="time-display" id="horaEntradaDisplay"></div>
+                
+                <div class="ticket" id="ticketEntrada">
+                    <div class="ticket-header">
+                        <h3>Estacionamiento Rh</h3>
+                        <p>Ticket de Entrada</p>
+                    </div>
+                    <div class="ticket-info">
+                        <p><strong>Patente:</strong> <span id="ticketPatente"></span></p>
+                        <p><strong>Hora de Entrada:</strong> <span id="ticketHoraEntrada"></span></p>
+                    </div>
+                    <div class="ticket-footer">
+                        <p>Arza 560, Melipilla</p>
+                        <p>+56 9 2951 3653</p>
+                        <p><em>No nos hacemos responsables por daños causados y pérdidas de objetos dejados en el vehículo</em></p>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="imprimirTicket" class="btn-secondary">Imprimir Ticket</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ticket-section">
+                <h2>Salida y Cálculo</h2>
+                <div class="form-group">
+                    <label for="patenteSalida">Patente para Salida</label>
+                    <input type="text" id="patenteSalida" placeholder="Ingrese patente para calcular costo">
+                </div>
+                <button id="calcularCosto">Calcular Costo</button>
+                
+                <div class="time-display" id="tiempoTranscurrido"></div>
+                <div class="cost-display" id="costoTotal"></div>
+                
+                <div class="info-adicional" id="infoCalculo"></div>
+                
+                <div class="ticket" id="ticketSalida">
+                    <div class="ticket-header">
+                        <h3>Estacionamiento Rh</h3>
+                        <p>Ticket de Salida</p>
+                    </div>
+                    <div class="ticket-info">
+                        <p><strong>Patente:</strong> <span id="salidaPatente"></span></p>
+                        <p><strong>Hora de Entrada:</strong> <span id="salidaHoraEntrada"></span></p>
+                        <p><strong>Hora de Salida:</strong> <span id="salidaHoraSalida"></span></p>
+                        <p><strong>Tiempo Estacionado:</strong> <span id="salidaTiempo"></span></p>
+                        <p><strong>Costo Total:</strong> <span id="salidaCosto"></span></p>
+                    </div>
+                    <div class="ticket-footer">
+                        <p>Arza 560, Melipilla</p>
+                        <p>+56 9 2951 3653</p>
+                        <p><em>¡Gracias por su visita!</em></p>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="imprimirSalida" class="btn-secondary">Imprimir Ticket</button>
+                        <button id="confirmarSalida" class="btn-success">Confirmar Salida</button>
+                    </div>
+                </div>
+                
+                <div class="tarifa-info">
+                    <h3>Tarifas Vigentes</h3>
+                    <ul>
+                        <li><strong>Monto mínimo:</strong> $300 (hasta que el cálculo por minutos supere este valor)</li>
+                        <li><strong>Por minuto:</strong> $16.66 (aplicable después de los 18 minutos)</li>
+                        <li><strong>Por hora:</strong> $1,000</li>
+                    </ul>
+                    <div class="info-adicional">
+                        <p><strong>Nota:</strong> El monto mínimo de $300 se aplica hasta aproximadamente 18 minutos (300 / 16.66 ≈ 18). Después de este tiempo, se calcula por minuto a $16.66.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <h2>Historial de Vehículos</h2>
+                <table id="tablaHistorial">
+                    <thead>
+                        <tr>
+                            <th>Patente</th>
+                            <th>Hora de Entrada</th>
+                            <th>Hora de Salida</th>
+                            <th>Tiempo</th>
+                            <th>Costo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Sección de cierre del día (oculta inicialmente) -->
+        <div id="modalCierre" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 600px;">
+                <h2 style="color: #2c3e50; margin-bottom: 20px;">Cierre del Día</h2>
+                
+                <div class="resumen-cierre">
+                    <div class="resumen-item">
+                        <div class="valor" id="totalVehículos">0</div>
+                        <div class="etiqueta">Total Vehículos</div>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="valor" id="vehículosActivos">0</div>
+                        <div class="etiqueta">Vehículos Activos</div>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="valor" id="totalIngresos">$0</div>
+                        <div class="etiqueta">Total Ingresos</div>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="valor" id="promedioTiempo">0 min</div>
+                        <div class="etiqueta">Tiempo Promedio</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; display: flex; gap: 10px;">
+                    <button id="exportarExcel" class="btn-success" style="flex: 1;">Exportar a Excel</button>
+                    <button id="cerrarModal" class="btn-secondary" style="flex: 1;">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(() => console.log('Service Worker registrado'))
+          .catch(err => console.log('Error al registrar Service Worker:', err));
+      }
+    </script>
+</body>
+</html>
